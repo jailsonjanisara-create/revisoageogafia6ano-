@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoExploradores - Ciências da Terra</title>
+    <!-- Lucide Icons para deixar a interface moderna -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* --- ESTILIZAÇÃO E DESIGN SYSTEM (CSS Premium) --- */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --secondary: #0f172a;
+            --background: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --warning: #f59e0b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Layout em Grade */
+        .wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar de Navegação */
+        aside {
+            width: 280px;
+            background-color: var(--secondary);
+            color: white;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary);
+        }
+
+        /* Conteúdo Principal */
+        main {
+            flex-grow: 1;
+            margin-left: 280px;
+            padding: 2.5rem;
+            max-width: 1200px;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        header h1 {
+            color: var(--secondary);
+            font-size: 2.25rem;
+            font-weight: 800;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Seções de Abas */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* --- ABA 1: GUIA DE ESTUDOS --- */
+        .accordion-item {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            background-color: var(--card-bg);
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .accordion-header:hover {
+            background-color: var(--primary-light);
+        }
+
+        .accordion-body {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            background-color: #fafbfd;
+            border-top: 1px solid transparent;
+        }
+
+        .accordion-item.open .accordion-body {
+            padding: 1.5rem;
+            max-height: 1000px;
+            border-top-color: var(--border);
+        }
+
+        .accordion-item.open .accordion-header {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .tag-tema {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .tag-astro { background-color: #fef3c7; color: #d97706; }
+        .tag-geo { background-color: #dcfce7; color: #15803d; }
+        .tag-lito { background-color: #ffedd5; color: #c2410c; }
+
+        /* --- ABA 2: FLASHCARDS --- */
+        .grid-flashcards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .flashcard {
+            perspective: 1000px;
+            height: 220px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+        }
+
+        .flashcard-front {
+            background-color: var(--card-bg);
+            color: var(--secondary);
+            font-weight: 700;
+        }
+
+        .flashcard-back {
+            background-color: var(--primary);
+            color: white;
+            transform: rotateY(180deg);
+            font-size: 0.9rem;
+            overflow-y: auto;
+        }
+
+        /* --- ABA 3: QUIZ --- */
+        .quiz-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+
+        .progresso-quiz {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .barra-progresso {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .barra-progresso-preenchida {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+        }
+
+        .opcao-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .opcao-btn {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            background-color: var(--card-bg);
+            text-align: left;
+        }
+
+        .opcao-btn:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .opcao-btn.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .opcao-btn.correct {
+            border-color: var(--success);
+            background-color: var(--success-light);
+            color: var(--success);
+        }
+
+        .opcao-btn.wrong {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            color: #ef4444;
+        }
+
+        .quiz-acoes {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-principal {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-principal:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* --- ABA 4: CONQUISTAS --- */
+        .conquistas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .conquista-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--border);
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+
+        .conquista-card.unlocked {
+            opacity: 1;
+            filter: grayscale(0);
+            border-color: var(--success);
+            box-shadow: var(--shadow-md);
+        }
+
+        .conquista-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem auto;
+            font-size: 1.5rem;
+        }
+
+        .conquista-card.unlocked .conquista-icon {
+            background-color: var(--success-light);
+            color: var(--success);
+            animation: bounce 1s infinite alternate;
+        }
+
+        /* Responsividade */
+        @media (max-width: 900px) {
+            .wrapper {
+                flex-direction: column;
+            }
+            aside {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 1.5rem 1rem;
+            }
+            main {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+            .nav-menu {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+            .nav-item {
+                white-space: nowrap;
+            }
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <!-- Sidebar de Navegação -->
+        <aside>
+            <div class="logo">
+                <i data-lucide="globe-2"></i>
+                <span>GeoExploradores</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" onclick="switchTab('estudo')">
+                    <i data-lucide="book-open"></i> Guia de Estudos
+                </li>
+                <li class="nav-item" onclick="switchTab('flashcards')">
+                    <i data-lucide="cards"></i> Flashcards 3D
+                </li>
+                <li class="nav-item" onclick="switchTab('quiz')">
+                    <i data-lucide="award"></i> Quiz Conhecimento
+                </li>
+                <li class="nav-item" onclick="switchTab('conquistas')">
+                    <i data-lucide="trophy"></i> Minhas Conquistas
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Área Principal de Conteúdo -->
+        <main>
+            <!-- ABA: GUIA DE ESTUDOS -->
+            <section id="estudo" class="tab-content active">
+                <header>
+                    <h1>Guia de Estudos Interativo</h1>
+                    <p>Encontre aqui as explicações completas para todos os temas abordados em aula.</p>
+                </header>
+                
+                <div class="accordion-container" id="conteudo-estudos">
+                    <!-- O JavaScript vai injetar os 13 tópicos de estudo aqui -->
+                </div>
+            </section>
+
+            <!-- ABA: FLASHCARDS -->
+            <section id="flashcards" class="tab-content">
+                <header>
+                    <h1>Flashcards de Memorização</h1>
+                    <p>Clique em qualquer cartão para ver a resposta detalhada no verso e reforçar sua memória.</p>
+                </header>
+
+                <div class="grid-flashcards" id="container-flashcards">
+                    <!-- Gerados via JavaScript -->
+                </div>
+            </section>
+
+            <!-- ABA: QUIZ DO CONHECIMENTO -->
+            <section id="quiz" class="tab-content">
+                <header>
+                    <h1>Desafio de Ciências da Terra</h1>
+                    <p>Responda às 13 questões baseadas no conteúdo aprendido em sala e conquiste o topo!</p>
+                </header>
+
+                <div class="quiz-card">
+                    <div class="progresso-quiz">
+                        <span id="numero-questao">Questão 1 de 13</span>
+                        <span id="pontos-atuais">Acertos: 0</span>
+                    </div>
+                    <div class="barra-progresso">
+                        <div class="barra-progresso-preenchida" id="barra-progresso"></div>
+                    </div>
+
+                    <h3 id="quiz-pergunta-texto" style="font-size: 1.25rem; font-weight: 700;">Carregando pergunta...</h3>
+                    
+                    <div class="opcao-container" id="quiz-opcoes-box">
+                        <!-- Botões de opções de resposta injetados pelo JS -->
+                    </div>
+
+                    <div class="quiz-acoes">
+                        <button class="btn-principal" id="btn-acao-quiz" onclick="proximaQuestao()">
+                            Confirmar Resposta <i data-lucide="check-circle"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA: CONQUISTAS -->
+            <section id="conquistas" class="tab-content">
+                <header>
+                    <h1>Galeria de Conquistas</h1>
+                    <p>Complete estudos e marque pontos altos no Quiz para desbloquear todos os títulos!</p>
+                </header>
+
+                <div class="conquistas-grid">
+                    <div class="conquista-card" id="badge-primeiro">
+                        <div class="conquista-icon"><i data-lucide="sparkles"></i></div>
+                        <h3>Primeiro Passo</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">Visualizou um tópico do Guia de Estudos.</p>
+                    </div>
+
+                    <div class="conquista-card" id="badge-astro">
+                        <div class="conquista-icon"><i data-lucide="orbit"></i></div>
+                        <h3>Mestre do Cosmo</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">Acertou todas as questões de Astronomia.</p>
+                    </div>
+
+                    <div class="conquista-card" id="badge-lito">
+                        <div class="conquista-icon"><i data-lucide="mountain"></i></div>
+                        <h3>Explorador da Litosfera</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">Acertou as perguntas sobre Placas Tectônicas.</p>
+                    </div>
+
+                    <div class="conquista-card" id="badge-perfeito">
+                        <div class="conquista-icon"><i data-lucide="crown"></i></div>
+                        <h3>Conhecimento Supremo</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">Obteve nota 100% no Quiz Completo.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- --- LÓGICA DO PROGRAMA (JAVASCRIPT) --- -->
+    <script>
+        // Transcrição completa e detalhada das 13 questões em forma de dados estruturados
+        const bancoDadosGeografia = [
+            {
+                id: 1,
+                tema: "astronomia",
+                pergunta: "Explique como teria surgido o Universo segundo a teoria do Big-Bang.",
+                respostaCurta: "O Universo surgiu há 13,8 bilhões de anos a partir da expansão explosiva de uma singularidade infinitamente quente e densa.",
+                respostaCompleta: "Segundo a cosmologia moderna, o Universo se originou a partir de um estado incrivelmente denso e aquecido, concentrado em um único ponto (singularidade). Cerca de 13,8 bilhões de anos atrás, este ponto começou a expandir-se rapidamente (o 'Big Bang') e continua a se expandir até hoje. Conforme se expandia, o Universo resfriou, permitindo a formação de partículas subatômicas, átomos, estrelas e galáxias.",
+                opcoes: [
+                    "Surgiu de um colapso gravitacional que puxou galáxias já existentes.",
+                    "Surgiu há cerca de 13.8 bilhões de anos a partir da expansão violenta de um ponto infinitamente denso e quente.",
+                    "Originou-se da colisão frontal de dois grandes sistemas estelares preexistentes."
+                ],
+                correta: 1
+            },
+            {
+                id: 2,
+                tema: "astronomia",
+                pergunta: "Como é composto o Sistema Solar?",
+                respostaCurta: "O Sistema Solar é composto pelo Sol, oito planetas principais, satélites, asteroides e cometas.",
+                respostaCompleta: "O Sistema Solar é formado por uma estrela central, o Sol, que detém a maior parte da massa do sistema. Ao seu redor, orbitam oito planetas principais (quatro rochosos: Mercúrio, Vênus, Terra, Marte; e quatro gasosos: Júpiter, Saturno, Urano, Netuno), além de planetas anões (como Plutão), satélites naturais (como a nossa Lua), milhões de asteroides (principalmente no cinturão entre Marte e Júpiter) e cometas.",
+                opcoes: [
+                    "Apenas pelo Sol, pela Terra e pela Lua.",
+                    "Por planetas gasosos e o Sol, não existindo elementos rochosos livres.",
+                    "Por uma estrela central (o Sol), 8 planetas principais, planetas anões, satélites, asteroides e cometas."
+                ],
+                correta: 2
+            },
+            {
+                id: 3,
+                tema: "astronomia",
+                pergunta: "Caracterize os movimentos de Rotação e Translação realizados pela Terra.",
+                respostaCurta: "Rotação gera o dia/noite (24h). Translação gera as estações (365 dias).",
+                respostaCompleta: "<b>Rotação:</b> O giro que a Terra realiza ao redor de seu próprio eixo imaginário de oeste para leste. Leva aproximadamente 24 horas e origina a sucessão dos dias e das noites.<br><br><b>Translação:</b> Movimento elíptico que a Terra realiza ao redor do Sol. Leva aproximadamente 365 dias e 6 horas (ano bissexto a cada 4 anos) e, junto com a inclinação do eixo terrestre, define as estações do ano.",
+                opcoes: [
+                    "Rotação é o giro da Terra ao redor do Sol e Translação é o giro ao redor de seu próprio eixo.",
+                    "Rotação é o giro ao redor do próprio eixo (gera dias/noites) e Translação é o giro ao redor do Sol (gera estações do ano).",
+                    "Ambos ocorrem na mesma velocidade e tempo, anulando a percepção das estações."
+                ],
+                correta: 1
+            },
+            {
+                id: 4,
+                tema: "astronomia",
+                pergunta: "Caracterize os períodos conhecidos com solstício e equinócio.",
+                respostaCurta: "Solstício: desigualdade máxima dia/noite. Equinócio: dia e noite iguais.",
+                respostaCompleta: "<b>Solstício:</b> É o momento em que os raios solares incidem perpendicularmente sobre um dos Trópicos (Câncer ou Capricórnio). Ocorre duas vezes ao ano (junho e dezembro), marcando o início do verão e inverno e promovendo a máxima diferença de duração entre o dia e a noite.<br><br><b>Equinócio:</b> Ocorre quando os raios solares incidem diretamente sobre a Linha do Equador (março e setembro). Marca o início da primavera e do outono, quando o dia e a noite duram exatamente o mesmo tempo (12 horas cada) em todo o planeta.",
+                opcoes: [
+                    "Solstício inicia outono/primavera e Equinócio inicia verão/inverno.",
+                    "Solstício representa a igualdade exata de iluminação nos polos e Equinócio o extremo oposto.",
+                    "Solstício indica insolação desigual nos hemisférios (verão/inverno); Equinócio indica insolação igual (outono/primavera)."
+                ],
+                correta: 2
+            },
+            {
+                id: 5,
+                tema: "astronomia",
+                pergunta: "Como ocorre a influência da Lua nas marés?",
+                respostaCurta: "A força gravitacional exercida pela Lua (e em menor grau pelo Sol) atrai a água dos oceanos da Terra.",
+                respostaCompleta: "As marés são o movimento periódico de subida e descida do nível do mar. São provocadas pela atração gravitacional que a Lua e o Sol exercem sobre a massa líquida da Terra. Como a Lua está muito mais próxima da Terra do que o Sol, o seu efeito gravitacional é o principal gerador das marés, deformando sutilmente os oceanos nas direções de atração direta e oposta.",
+                opcoes: [
+                    "Ocorre pelo magnetismo dos metais no fundo do mar que reagem com o brilho lunar.",
+                    "Ocorre devido à força de atração gravitacional que a Lua exerce sobre as águas oceânicas da Terra.",
+                    "Pela rotação ultra rápida da lua que empurra as massas de ar gerando ondas gigantes."
+                ],
+                correta: 1
+            },
+            {
+                id: 6,
+                tema: "geofisica",
+                pergunta: "Caracterize as camadas da Terra (Crosta, Manto e Núcleo).",
+                respostaCurta: "Crosta (sólida externa), Manto (magma viscoso médio), Núcleo (ferro/níquel central).",
+                respostaCompleta: "<b>Crosta Terrestre:</b> A camada externa e mais fina, composta por rochas sólidas (silício, alumínio, magnésio).<br><br><b>Manto:</b> Camada intermediária espessa composta por rochas semifundidas extremamente quentes chamadas de magma. É onde ocorrem as correntes de convecção.<br><br><b>Núcleo:</b> O centro da Terra, composto majoritariamente de ferro e níquel. Divide-se em núcleo externo (líquido) e núcleo interno (sólido pela extrema pressão).",
+                opcoes: [
+                    "Crosta é líquida, Manto é gasoso inflamável e Núcleo é rocha congelada de quartzo.",
+                    "Crosta é a camada sólida externa; Manto é intermediário e viscoso (magma); Núcleo é a porção central metálica quente.",
+                    "As três camadas são feitas do mesmo material arenoso sólido, variando apenas na profundidade do relevo."
+                ],
+                correta: 1
+            },
+            {
+                id: 7,
+                tema: "tectonica",
+                pergunta: "O que são as placas tectônicas e como elas se movimentam?",
+                respostaCurta: "Grandes blocos da litosfera que flutuam e se movem pelas correntes de convecção do manto.",
+                respostaCompleta: "As placas tectônicas são imensos blocos rígidos que compõem a litosfera da Terra (crosta terrestre + porção superior do manto). Elas flutuam sobre a astenosfera (manto superior mais plástico) e movimentam-se devido às forças geradas pelas <b>correntes de convecção</b>: o magma superaquecido sobe do fundo do manto, resfria perto da crosta e desce novamente, agindo como uma esteira rolante.",
+                opcoes: [
+                    "São massas de gelo polares que flutuam e se deslocam de acordo com as correntes marítimas superficiais.",
+                    "São fragmentos de poeira cósmica incrustados na crosta que giram de forma eletromagnética.",
+                    "São blocos rígidos da litosfera que flutuam sobre o manto e se movem movidos pelas correntes de convecção internas."
+                ],
+                correta: 2
+            },
+            {
+                id: 8,
+                tema: "tectonica",
+                pergunta: "Explique os movimentos divergente, convergente e transformante das placas.",
+                respostaCurta: "Divergente (se afastam), Convergente (colidem), Transformante (deslizam lateralmente).",
+                respostaCompleta: "<b>Divergente:</b> Placas afastam-se uma da outra. Permite a ascensão de magma novo criando assoalho oceânico ou fendas continentais.<br><br><b>Convergente:</b> Placas chocam-se. A mais densa mergulha sob a outra (subducção) ou ambas se dobram gerando grandes cadeias de montanhas.<br><br><b>Transformante:</b> Placas deslizam lateralmente uma pela outra, acumulando tensão e gerando terremotos intensos (ex: Falha de San Andreas).",
+                opcoes: [
+                    "Divergente é colisão direta; Convergente é afastamento de magma; Transformante é evaporação tectônica.",
+                    "Divergente é afastamento; Convergente é choque/colisão; Transformante é deslizamento lateral das placas.",
+                    "Eles descrevem movimentos verticais onde as placas afundam até sumirem no centro do planeta."
+                ],
+                correta: 1
+            },
+            {
+                id: 9,
+                tema: "tectonica",
+                pergunta: "Caracterize os agentes endógenos do relevo.",
+                respostaCurta: "Forças internas que criam ou erguem o relevo (vulcanismo, tectonismo, abalos sismicos).",
+                respostaCompleta: "Os agentes endógenos (ou internos) são as forças que atuam de dentro para fora da Terra. Eles são alimentados pela energia térmica do núcleo e manto terrestres e são responsáveis por <b>criar</b> o relevo. Exemplos: tectonismo (dobramentos e falhamentos), vulcanismo (extravasamento de magma) e abalos sísmicos (terremotos).",
+                opcoes: [
+                    "Forças externas como chuvas e rios que cavam vales profundos.",
+                    "Forças internas originadas pelo calor terrestre que criam novas feições no relevo (vulcanismo, tectonismo).",
+                    "Ações antrópicas das sociedades que constroem barragens e rodovias montanhosas."
+                ],
+                correta: 1
+            },
+            {
+                id: 10,
+                tema: "tectonica",
+                pergunta: "Caracterize os agentes exógenos do relevo.",
+                respostaCurta: "Forças externas que esculpem e modelam o relevo (chuva, vento, sol, seres vivos).",
+                respostaCompleta: "Os agentes exógenos (ou externos) atuam na superfície da Terra e são alimentados pela energia solar e gravidade. A sua função é <b>esculpir, desgastar e modelar</b> o relevo previamente criado. Os principais processos associados são o intemperismo (químico, físico ou biológico), a erosão (desgaste e transporte de material) e a sedimentação (deposição em bacias).",
+                opcoes: [
+                    "O impacto de meteoros que furam a crosta gerando vulcões profundos.",
+                    "São forças de gravidade solar que puxam os oceanos alterando a areia das praias.",
+                    "Agentes externos (vento, água, seres vivos) que modelam e desgastam o relevo através do intemperismo e da erosão."
+                ],
+                correta: 2
+            },
+            {
+                id: 11,
+                tema: "tectonica",
+                pergunta: "Explique sobre a teoria da Deriva Continental.",
+                respostaCurta: "Teoria de Alfred Wegener de que os continentes eram unidos (Pangeia) e se separaram.",
+                respostaCompleta: "Formulada pelo cientista alemão Alfred Wegener em 1912, a teoria afirma que todos os continentes atuais já estiveram unidos em uma única e gigantesca massa continental chamada de <b>Pangeia</b>, cercada por um único oceano (Pantalassa). Ao longo de milhões de anos, este bloco se fragmentou e os continentes se moveram de forma lenta até atingirem suas posições atuais. As evidências incluem o encaixe perfeito dos contornos continentais (como América do Sul e África) e fósseis idênticos encontrados em locais hoje distantes.",
+                opcoes: [
+                    "Teoria que afirma que os continentes afundam e reaparecem periodicamente de forma randômica.",
+                    "Teoria de que os continentes eram unidos em um supercontinente (Pangeia) e fragmentaram-se, afastando-se lentamente.",
+                    "A explicação de que todos os oceanos secaram há milhões de anos deixando apenas pontes de terra."
+                ],
+                correta: 1
+            },
+            {
+                id: 12,
+                tema: "litosfera",
+                pergunta: "Caracterize os tipos de rocha (Magmáticas, Sedimentares e Metamórficas).",
+                respostaCurta: "Magmática (resfriamento de lava), Sedimentar (deposição de detritos), Metamórfica (transformação por calor/pressão).",
+                respostaCompleta: "<b>Magmáticas (ou Ígneas):</b> Originadas pelo resfriamento e solidificação do magma fundido. Ex: Granito e Basalto.<br><br><b>Sedimentares:</b> Formadas pelo acúmulo, compactação e cimentação de fragmentos de outras rochas, matéria orgânica ou precipitados minerais ao longo do tempo. Ex: Arenito e Calcário.<br><br><b>Metamórficas:</b> Surgem da transformação física e química de rochas pré-existentes quando submetidas a pressões e temperaturas extremas sem que ocorra a fusão total. Ex: Mármore e Gnaisse.",
+                opcoes: [
+                    "Magmáticas são feitas de fósseis; Sedimentares de poeira lunar; Metamórficas de areia movediça.",
+                    "Magmáticas derivam do magma sólido; Sedimentares de detritos compactados; Metamórficas de rochas alteradas por alta pressão e calor.",
+                    "Todas surgem do fundo do oceano em reações químicas causadas pelo sal marinho."
+                ],
+                correta: 1
+            },
+            {
+                id: 13,
+                tema: "litosfera",
+                pergunta: "Explique como ocorre o processo de formação do solo.",
+                respostaCurta: "Desgaste da rocha-mãe pelo intemperismo combinado com matéria orgânica ao longo do tempo.",
+                respostaCompleta: "A formação do solo (pedogênese) ocorre a partir do desgaste de uma rocha matriz exposta à superfície da Terra. Os agentes do intemperismo (chuva, oscilações de temperatura, raízes de plantas) fragmentam lentamente essa rocha. Com o tempo, microrganismos e plantas colonizam esses sedimentos, adicionando matéria orgânica. Camadas horizontais chamadas de 'horizontes' são formadas conforme o solo amadurece.",
+                opcoes: [
+                    "Ocorre por deposição instantânea de cinzas vulcânicas ricas em água mineral acumulada.",
+                    "Através da quebra lenta da rocha original pelo intemperismo físico/químico, mesclando restos orgânicos ao longo dos anos.",
+                    "Pelo derretimento de minerais ferrosos que entram em combustão espontânea com o oxigênio."
+                ],
+                correta: 1
+            }
+        ];
+
+        // --- SISTEMA DE NAVEGAÇÃO ENTRE ABAS ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            
+            // Ativa o item correspondente do menu
+            const items = document.querySelectorAll('.nav-item');
+            if(tabId === 'estudo') items[0].classList.add('active');
+            if(tabId === 'flashcards') items[1].classList.add('active');
+            if(tabId === 'quiz') items[2].classList.add('active');
+            if(tabId === 'conquistas') items[3].classList.add('active');
+        }
+
+        // --- CARREGAMENTO DO GUIA DE ESTUDOS (ACORDEÃO) ---
+        function renderizarEstudos() {
+            const container = document.getElementById('conteudo-estudos');
+            let html = '';
+
+            bancoDadosGeografia.forEach((item, index) => {
+                let tagClass = 'tag-astro';
+                let tagLabel = 'Astronomia';
+                if(item.tema === 'geofisica') { tagClass = 'tag-geo'; tagLabel = 'Geofísica'; }
+                if(item.tema === 'tectonica' || item.tema === 'litosfera') { tagClass = 'tag-lito'; tagLabel = 'Dinâmica da Terra'; }
+
+                html += `
+                    <div class="accordion-item" id="estudo-item-${item.id}">
+                        <div class="accordion-header" onclick="toggleAccordion(${item.id})">
+                            <span>Q${item.id}. ${item.pergunta}</span>
+                            <i data-lucide="chevron-down"></i>
+                        </div>
+                        <div class="accordion-body">
+                            <span class="tag-tema ${tagClass}">${tagLabel}</span>
+                            <p style="margin-bottom: 1rem; font-weight: 500; color: var(--secondary);">${item.respostaCurta}</p>
+                            <p style="color: var(--text-main); font-size: 0.95rem;">${item.respostaCompleta}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function toggleAccordion(id) {
+            const el = document.getElementById(`estudo-item-${id}`);
+            const isOpen = el.classList.contains('open');
+            
+            // Fecha todos
+            document.querySelectorAll('.accordion-item').forEach(item => item.classList.remove('open'));
+            
+            // Abre se estava fechado
+            if(!isOpen) {
+                el.classList.add('open');
+                desbloquearConquista('badge-primeiro');
+            }
+        }
+
+        // --- CARREGAMENTO DOS FLASHCARDS 3D ---
+        function renderizarFlashcards() {
+            const container = document.getElementById('container-flashcards');
+            let html = '';
+
+            bancoDadosGeografia.forEach(item => {
+                html += `
+                    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                        <div class="flashcard-inner">
+                            <div class="flashcard-front">
+                                <i data-lucide="help-circle" style="color: var(--primary); margin-bottom: 1rem;"></i>
+                                <p>${item.pergunta}</p>
+                                <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1.5rem;">Clique para virar</span>
+                            </div>
+                            <div class="flashcard-back">
+                                <i data-lucide="info" style="margin-bottom: 0.5rem;"></i>
+                                <p>${item.respostaCurta}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        // --- LÓGICA DO QUIZ DINÂMICO ---
+        let indexQuestaoAtual = 0;
+        let acertosQuiz = 0;
+        let respondido = false;
+        let acertosPorTema = { astronomia: 0, tectonica: 0 };
+
+        function carregarQuestaoQuiz() {
+            respondido = false;
+            const q = bancoDadosGeografia[indexQuestaoAtual];
+            
+            // Progresso
+            document.getElementById('numero-questao').innerText = `Questão ${indexQuestaoAtual + 1} de ${bancoDadosGeografia.length}`;
+            document.getElementById('pontos-atuais').innerText = `Acertos: ${acertosQuiz}`;
+            
+            const progressoPercent = ((indexQuestaoAtual) / bancoDadosGeografia.length) * 100;
+            document.getElementById('barra-progresso').style.width = `${progressoPercent}%`;
+
+            // Título e Botões
+            document.getElementById('quiz-pergunta-texto').innerText = `${indexQuestaoAtual + 1}. ${q.pergunta}`;
+            
+            const boxOpcoes = document.getElementById('quiz-opcoes-box');
+            boxOpcoes.innerHTML = '';
+
+            q.opcoes.forEach((opcao, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'opcao-btn';
+                btn.innerHTML = `<span style="font-weight: 800; color: var(--primary);">${String.fromCharCode(65 + idx)})</span> ${opcao}`;
+                btn.onclick = () => selecionarOpcao(idx, btn);
+                boxOpcoes.appendChild(btn);
+            });
+
+            const btnAcao = document.getElementById('btn-acao-quiz');
+            btnAcao.innerHTML = 'Confirmar Resposta <i data-lucide="check-circle"></i>';
+            btnAcao.onclick = confirmarResposta;
+            lucide.createIcons();
+        }
+
+        let opcaoSelecionadaIdx = null;
+
+        function selecionarOpcao(idx, elementoBtn) {
+            if(respondido) return;
+            
+            document.querySelectorAll('.opcao-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            elementoBtn.classList.add('selected');
+            opcaoSelecionadaIdx = idx;
+        }
+
+        function confirmarResposta() {
+            if(opcaoSelecionadaIdx === null) {
+                alert("Selecione uma opção antes de confirmar!");
+                return;
+            }
+
+            respondido = true;
+            const q = bancoDadosGeografia[indexQuestaoAtual];
+            const botoes = document.querySelectorAll('.opcao-btn');
+
+            botoes.forEach((btn, idx) => {
+                btn.onclick = null; // desabilita clique
+                if(idx === q.correta) {
+                    btn.classList.remove('selected');
+                    btn.classList.add('correct');
+                } else if(idx === opcaoSelecionadaIdx) {
+                    btn.classList.remove('selected');
+                    btn.classList.add('wrong');
+                }
+            });
+
+            if(opcaoSelecionadaIdx === q.correta) {
+                acertosQuiz++;
+                document.getElementById('pontos-atuais').innerText = `Acertos: ${acertosQuiz}`;
+                
+                // Track acertos por tema para badges
+                if(q.tema === 'astronomia') acertosPorTema.astronomia++;
+                if(q.tema === 'tectonica') acertosPorTema.tectonica++;
+            }
+
+            opcaoSelecionadaIdx = null; // limpa seleção
+
+            const btnAcao = document.getElementById('btn-acao-quiz');
+            if(indexQuestaoAtual < bancoDadosGeografia.length - 1) {
+                btnAcao.innerHTML = 'Próxima Questão <i data-lucide="arrow-right"></i>';
+                btnAcao.onclick = irParaProxima;
+            } else {
+                btnAcao.innerHTML = 'Finalizar Desafio <i data-lucide="award"></i>';
+                btnAcao.onclick = mostrarResultadoFinal;
+            }
+            lucide.createIcons();
+        }
+
+        function irParaProxima() {
+            indexQuestaoAtual++;
+            carregarQuestaoQuiz();
+        }
+
+        function mostrarResultadoFinal() {
+            document.getElementById('barra-progresso').style.width = '100%';
+            
+            const boxOpcoes = document.getElementById('quiz-opcoes-box');
+            boxOpcoes.innerHTML = '';
+
+            const percentual = Math.round((acertosQuiz / bancoDadosGeografia.length) * 100);
+            
+            let mensagem = '';
+            if(percentual === 100) {
+                mensagem = "Espetacular! Conhecimento digno de um geólogo renomado!";
+                desbloquearConquista('badge-perfeito');
+            } else if(percentual >= 70) {
+                mensagem = "Excelente resultado! Você domina muito bem a matéria.";
+            } else {
+                mensagem = "Bom esforço! Que tal revisar o Guia de Estudos e tentar novamente?";
+            }
+
+            document.getElementById('quiz-pergunta-texto').innerHTML = `
+                <div style="text-align: center; padding: 2rem 0;">
+                    <i data-lucide="trophy" style="width: 80px; height: 80px; color: var(--warning); margin: 0 auto 1.5rem auto;"></i>
+                    <h2>Desafio Concluído!</h2>
+                    <p style="font-size: 1.5rem; margin: 1rem 0; font-weight: 800; color: var(--primary);">Você acertou ${acertosQuiz} de ${bancoDadosGeografia.length} questões (${percentual}%)</p>
+                    <p style="color: var(--text-muted); font-size: 1.1rem; max-width: 500px; margin: 0 auto;">${mensagem}</p>
+                </div>
+            `;
+
+            // Verifica badges por categoria
+            if(acertosPorTema.astronomia >= 4) desbloquearConquista('badge-astro');
+            if(acertosPorTema.tectonica >= 4) desbloquearConquista('badge-lito');
+
+            const btnAcao = document.getElementById('btn-acao-quiz');
+            btnAcao.innerHTML = 'Recomeçar Quiz <i data-lucide="rotate-ccw"></i>';
+            btnAcao.onclick = reiniciarQuiz;
+            lucide.createIcons();
+        }
+
+        function reiniciarQuiz() {
+            indexQuestaoAtual = 0;
+            acertosQuiz = 0;
+            acertosPorTema = { astronomia: 0, tectonica: 0 };
+            carregarQuestaoQuiz();
+        }
+
+        // --- SISTEMA DE RECOMPENSAS / CONQUISTAS ---
+        function desbloquearConquista(idBadge) {
+            const card = document.getElementById(idBadge);
+            if(card && !card.classList.contains('unlocked')) {
+                card.classList.add('unlocked');
+            }
+        }
+
+        // --- INICIALIZADOR DA APLICAÇÃO ---
+        window.onload = function() {
+            renderizarEstudos();
+            renderizarFlashcards();
+            carregarQuestaoQuiz();
+        }
+    </script>
+</body>
+</html>
